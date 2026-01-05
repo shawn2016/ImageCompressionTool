@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片压缩工具</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 扩展弹窗特殊样式 */
+        body {
+            width: 800px;
+            min-height: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 32px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 顶部标题区域 -->
+        <header class="header">
+            <h1 class="title">图片压缩工具</h1>
+            <p class="subtitle">轻松压缩图片，减小文件大小，保持图片质量</p>
+        </header>
+
+        <!-- 上传区域 -->
+        <section class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg,image/webp" multiple hidden>
+                <div class="upload-content">
+                    <svg class="upload-icon" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p class="upload-text">点击或拖拽图片到此处上传</p>
+                    <p class="upload-hint">支持 PNG、JPG、JPEG 格式，可一次上传多张图片</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 压缩控制区域 -->
+        <section class="control-section" id="controlSection" style="display: none;">
+            <div class="control-card">
+                <label for="qualitySlider" class="control-label">
+                    <span>压缩质量</span>
+                    <span class="quality-value" id="qualityValue">80%</span>
+                </label>
+                <input type="range" id="qualitySlider" class="slider" min="10" max="100" value="80">
+                <div class="slider-labels">
+                    <span>低质量</span>
+                    <span>高质量</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 预览对比区域 -->
+        <section class="preview-section" id="previewSection" style="display: none;">
+            <div class="preview-container">
+                <!-- 压缩前预览 -->
+                <div class="preview-card">
+                    <h3 class="preview-title">压缩前</h3>
+                    <div class="preview-image-wrapper">
+                        <img id="originalPreview" class="preview-image" alt="原始图片">
+                    </div>
+                    <div class="file-info">
+                        <span class="file-size-label">文件大小：</span>
+                        <span class="file-size" id="originalSize">0 KB</span>
+                    </div>
+                </div>
+
+                <!-- 箭头分隔符 -->
+                <div class="arrow-separator">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+
+                <!-- 压缩后预览 -->
+                <div class="preview-card">
+                    <h3 class="preview-title">压缩后</h3>
+                    <div class="preview-image-wrapper">
+                        <img id="compressedPreview" class="preview-image" alt="压缩后图片">
+                    </div>
+                    <div class="file-info">
+                        <span class="file-size-label">文件大小：</span>
+                        <span class="file-size" id="compressedSize">0 KB</span>
+                    </div>
+                    <div class="compression-ratio" id="compressionRatio"></div>
+                </div>
+            </div>
+
+            <!-- 下载按钮 -->
+            <div class="download-section">
+                <button class="download-btn" id="downloadBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>下载压缩后的图片</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 批量预览区域 -->
+        <section class="batch-section" id="batchSection" style="display: none;">
+            <div class="batch-header">
+                <h2 class="batch-title">批量压缩</h2>
+                <div class="batch-count" id="batchCount"></div>
+            </div>
+            <div class="batch-list" id="batchList"></div>
+            <div class="batch-actions">
+                <button class="batch-download-btn" id="batchDownloadBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>下载全部（ZIP）</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div class="image-modal" id="imageModal">
+        <div class="image-modal-overlay"></div>
+        <div class="image-modal-content">
+            <button class="image-modal-close" id="imageModalClose">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <div class="image-modal-header">
+                <h3 class="image-modal-title" id="imageModalTitle">图片预览</h3>
+            </div>
+            <div class="image-modal-body">
+                <img class="image-modal-image" id="imageModalImage" alt="预览图片">
+                <div class="image-modal-info" id="imageModalInfo"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="jszip.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
